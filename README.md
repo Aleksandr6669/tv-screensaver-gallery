@@ -1,2 +1,14 @@
-# tv-screensaver-gallery
-4K animated framed painting screensavers for Vercel &amp; TV browsers
+# Галерея 4K-заставок для Vercel
+
+## Структура
+- `/` (`index.html`) — витрина с живыми превью-карточками заставок.
+- `/starry-sea` — Звёздная ночь над морем (чистое полотно в рамке на 4K экран, без кнопок и отступов).
+- `/autumn-forest` — Золотой осенний лес.
+- `/sakura-garden` — Японский сад сакуры.
+- `/aurora-fjord` — Северное сияние над фьордом.
+- `/mountain-dawn` — Туманный горный рассвет.
+- `/slideshow` — Автоматическое слайд-шоу всех картин (смена каждые 45 сек).
+
+## Деплой на Vercel
+1. Импортируйте этот репозиторий на [vercel.com/new](https://vercel.com/new).
+2. `vercel.json` уже настроен с `"cleanUrls": true`, поэтому ссылки вида `https://ваш-домен.vercel.app/starry-sea` работают сразу без `.html`.
