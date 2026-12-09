@@ -851,40 +851,6 @@
   }
 
 
-  // Helper: sample pixel coordinates for a text string on an offscreen canvas
-  const textSampleCanvas = document.createElement("canvas");
-  const textSampleCtx = textSampleCanvas.getContext("2d");
-  function sampleTextPoints(text, w, h, step) {
-    const sw = 320;
-    const sh = 140;
-    if (textSampleCanvas.width !== sw) textSampleCanvas.width = sw;
-    if (textSampleCanvas.height !== sh) textSampleCanvas.height = sh;
-    textSampleCtx.clearRect(0, 0, sw, sh);
-    textSampleCtx.fillStyle = "#fff";
-    textSampleCtx.font = "bold 92px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
-    textSampleCtx.textAlign = "center";
-    textSampleCtx.textBaseline = "middle";
-    textSampleCtx.fillText(text, sw / 2, sh / 2);
-    const data = textSampleCtx.getImageData(0, 0, sw, sh).data;
-    const pts = [];
-    const scaleX = (w * 0.72) / sw;
-    const scaleY = (h * 0.45) / sh;
-    const scale = Math.min(scaleX, scaleY);
-    const offsetX = w / 2 - (sw * scale) / 2;
-    const offsetY = h * 0.45 - (sh * scale) / 2;
-    for (let y = 0; y < sh; y += step) {
-      for (let x = 0; x < sw; x += step) {
-        if (data[(y * sw + x) * 4 + 3] > 128) {
-          pts.push({
-            x: offsetX + x * scale,
-            y: offsetY + y * scale
-          });
-        }
-      }
-    }
-    return pts;
-  }
-
   // 13. Snow Digital Clock (real falling snow, 3D sculpted digits, ledge accumulation & gravity shedding)
   const snowDigitalStates = new WeakMap();
 
@@ -1390,49 +1356,109 @@
     }
   }
 
-  // 15. Bat Flock Clock (bats fly and form HH:MM against a crimson moonlit sky)
+  // 15. Bat Flock Clock (bats fly and form HH:MM against a lighter twilight sky; only changed digits rearrange)
+  const charSampleCanvas = document.createElement("canvas");
+  const charSampleCtx = charSampleCanvas.getContext("2d");
+
+  function sampleCharPoints(ch, centerX, centerY, targetH, step) {
+    const sw = 120;
+    const sh = 140;
+    if (charSampleCanvas.width !== sw) charSampleCanvas.width = sw;
+    if (charSampleCanvas.height !== sh) charSampleCanvas.height = sh;
+    charSampleCtx.clearRect(0, 0, sw, sh);
+    charSampleCtx.fillStyle = "#fff";
+    charSampleCtx.font = "bold 104px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    charSampleCtx.textAlign = "center";
+    charSampleCtx.textBaseline = "middle";
+    charSampleCtx.fillText(ch, sw / 2, sh / 2);
+    const data = charSampleCtx.getImageData(0, 0, sw, sh).data;
+    const pts = [];
+    const scale = targetH / sh;
+    const offsetX = centerX - (sw * scale) / 2;
+    const offsetY = centerY - (sh * scale) / 2;
+    for (let y = 0; y < sh; y += step) {
+      for (let x = 0; x < sw; x += step) {
+        if (data[(y * sw + x) * 4 + 3] > 128) {
+          pts.push({
+            x: offsetX + x * scale,
+            y: offsetY + y * scale
+          });
+        }
+      }
+    }
+    return pts;
+  }
+
+  // Slot allocation: 4 digit slots (40 bats each), 1 colon slot (12 bats), 18 ambient roaming bats = 190 total
+  const BAT_SLOT_COUNTS = [40, 40, 12, 40, 40];
   const batClockState = {
     lastKey: "",
     lastW: 0,
     lastH: 0,
-    bats: Array.from({ length: 190 }, (_, i) => ({
-      x: rand(i + 1) * 1000,
-      y: rand(i + 99) * 600,
-      tx: 500,
-      ty: 300,
-      wingPhase: rand(i + 300) * 6.28,
-      roam: false
-    }))
+    bats: (() => {
+      const arr = [];
+      let idx = 0;
+      for (let s = 0; s < BAT_SLOT_COUNTS.length; s++) {
+        for (let k = 0; k < BAT_SLOT_COUNTS[s]; k++) {
+          arr.push({
+            slot: s,
+            slotIdx: k,
+            x: rand(idx + 1) * 1000,
+            y: rand(idx + 99) * 600,
+            tx: 500,
+            ty: 300,
+            wingPhase: rand(idx + 300) * 6.28,
+            roam: false
+          });
+          idx++;
+        }
+      }
+      while (arr.length < 190) {
+        arr.push({
+          slot: -1,
+          slotIdx: arr.length,
+          x: rand(idx + 1) * 1000,
+          y: rand(idx + 99) * 600,
+          tx: 500,
+          ty: 300,
+          wingPhase: rand(idx + 300) * 6.28,
+          roam: true
+        });
+        idx++;
+      }
+      return arr;
+    })()
   };
 
   function drawBatFlockClock(c, w, h, t) {
+    // Lighter twilight plum-crimson sky so dark bats stand out clearly
     const sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#12081c");
-    sky.addColorStop(0.55, "#3a1638");
-    sky.addColorStop(1, "#140914");
+    sky.addColorStop(0, "#2b1640");
+    sky.addColorStop(0.52, "#733060");
+    sky.addColorStop(1, "#321636");
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
 
-    // Glowing dusk moon
+    // Brighter, wider dusk moon behind the flock for high contrast
     const mx = w * 0.5;
     const my = h * 0.46;
-    const mr = Math.min(w, h) * 0.25;
-    const glow = c.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 1.7);
-    glow.addColorStop(0, "rgba(255, 215, 175, 0.92)");
-    glow.addColorStop(0.5, "rgba(225, 110, 120, 0.32)");
-    glow.addColorStop(1, "rgba(58, 22, 56, 0)");
+    const mr = Math.min(w, h) * 0.30;
+    const glow = c.createRadialGradient(mx, my, mr * 0.18, mx, my, mr * 1.85);
+    glow.addColorStop(0, "rgba(255, 228, 195, 0.96)");
+    glow.addColorStop(0.45, "rgba(240, 140, 145, 0.46)");
+    glow.addColorStop(1, "rgba(115, 48, 96, 0)");
     c.fillStyle = glow;
     c.beginPath();
-    c.arc(mx, my, mr * 1.7, 0, Math.PI * 2);
+    c.arc(mx, my, mr * 1.85, 0, Math.PI * 2);
     c.fill();
 
-    c.fillStyle = "rgba(255, 230, 195, 0.92)";
+    c.fillStyle = "rgba(255, 238, 210, 0.94)";
     c.beginPath();
     c.arc(mx, my, mr * 0.72, 0, Math.PI * 2);
     c.fill();
 
     // Silhouette hills
-    c.fillStyle = "#0a050d";
+    c.fillStyle = "#160a1c";
     c.beginPath();
     c.moveTo(0, h * 0.85);
     c.quadraticCurveTo(w * 0.25, h * 0.76, w * 0.55, h * 0.84);
@@ -1444,27 +1470,58 @@
 
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const sizeChanged = Math.abs(w - batClockState.lastW) > 15 || Math.abs(h - batClockState.lastH) > 15;
 
-    if (timeStr !== batClockState.lastKey || Math.abs(w - batClockState.lastW) > 15 || Math.abs(h - batClockState.lastH) > 15) {
+    if (timeStr !== batClockState.lastKey || sizeChanged) {
+      const prevKey = batClockState.lastKey;
       batClockState.lastKey = timeStr;
       batClockState.lastW = w;
       batClockState.lastH = h;
-      const pts = sampleTextPoints(timeStr, w, h, w < 450 ? 7 : 5);
-      batClockState.bats.forEach((b, idx) => {
-        if (pts.length > 0 && idx < Math.min(batClockState.bats.length - 15, pts.length)) {
-          const p = pts[Math.floor((idx / Math.min(batClockState.bats.length - 15, pts.length)) * pts.length)];
-          b.tx = p.x;
-          b.ty = p.y;
-          b.roam = false;
-        } else {
-          b.roam = true;
+
+      const targetH = Math.min(w * 0.28, h * 0.46);
+      const digitAdv = targetH * 0.66;
+      const colonAdv = targetH * 0.34;
+      const totalW = digitAdv * 4 + colonAdv;
+      const startX = w / 2 - totalW / 2;
+      const slotCenters = [
+        startX + digitAdv * 0.5,
+        startX + digitAdv * 1.5,
+        startX + digitAdv * 2 + colonAdv * 0.5,
+        startX + digitAdv * 2 + colonAdv + digitAdv * 0.5,
+        startX + digitAdv * 2 + colonAdv + digitAdv * 1.5
+      ];
+      const step = w < 450 ? 6 : 4;
+
+      // Determine which character slots actually changed
+      const changedSlots = new Set();
+      for (let s = 0; s < 5; s++) {
+        if (sizeChanged || !prevKey || prevKey[s] !== timeStr[s]) {
+          changedSlots.add(s);
         }
-      });
+      }
+
+      // Resample and reassign ONLY bats belonging to changed slots
+      for (const s of changedSlots) {
+        const pts = sampleCharPoints(timeStr[s], slotCenters[s], h * 0.46, targetH, step);
+        const cap = BAT_SLOT_COUNTS[s];
+        const slotBats = batClockState.bats.filter((b) => b.slot === s);
+        slotBats.forEach((b, k) => {
+          if (pts.length > 0 && k < cap) {
+            const p = pts[Math.floor((k / cap) * pts.length)];
+            b.tx = p.x;
+            b.ty = p.y;
+            b.roam = false;
+          } else {
+            b.roam = true;
+          }
+        });
+      }
     }
 
-    c.strokeStyle = "#120816";
-    c.lineWidth = Math.max(1.6, Math.min(w, h) * 0.003);
-    const wing = Math.max(4, Math.min(w, h) * 0.0085);
+    c.strokeStyle = "#0e0614";
+    c.lineWidth = Math.max(2, Math.min(w, h) * 0.0036);
+    c.lineCap = "round";
+    const wing = Math.max(4.5, Math.min(w, h) * 0.0095);
 
     batClockState.bats.forEach((b, idx) => {
       if (b.roam) {
