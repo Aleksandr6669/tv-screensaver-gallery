@@ -806,8 +806,465 @@
     });
   }
 
+  const textSampleCanvas = document.createElement("canvas");
+  const textSampleCtx = textSampleCanvas.getContext("2d", { willReadFrequently: true });
+  function sampleTextPoints(text, w, h, step) {
+    const sw = 320;
+    const sh = 140;
+    if (textSampleCanvas.width !== sw) textSampleCanvas.width = sw;
+    if (textSampleCanvas.height !== sh) textSampleCanvas.height = sh;
+    textSampleCtx.clearRect(0, 0, sw, sh);
+    textSampleCtx.fillStyle = "#fff";
+    textSampleCtx.font = "bold 92px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+    textSampleCtx.textAlign = "center";
+    textSampleCtx.textBaseline = "middle";
+    textSampleCtx.fillText(text, sw / 2, sh / 2);
+    const data = textSampleCtx.getImageData(0, 0, sw, sh).data;
+    const pts = [];
+    const scaleX = (w * 0.72) / sw;
+    const scaleY = (h * 0.45) / sh;
+    const scale = Math.min(scaleX, scaleY);
+    const offsetX = w / 2 - (sw * scale) / 2;
+    const offsetY = h * 0.45 - (sh * scale) / 2;
+    for (let y = 0; y < sh; y += step) {
+      for (let x = 0; x < sw; x += step) {
+        if (data[(y * sw + x) * 4 + 3] > 128) {
+          pts.push({ x: offsetX + x * scale, y: offsetY + y * scale });
+        }
+      }
+    }
+    return pts;
+  }
+
+  const snowClockState = {
+    lastKey: "",
+    lastW: 0,
+    lastH: 0,
+    settled: [],
+    falling: Array.from({ length: 140 }, (_, i) => ({
+      x: rand(i + 10),
+      y: rand(i + 50),
+      vy: 0.05 + rand(i + 90) * 0.06,
+      r: 1.2 + rand(i + 130) * 2.0,
+      phase: rand(i + 170) * 6.28
+    })),
+    shedding: []
+  };
+
+  function drawSnowDigitalClock(c, w, h, t) {
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#070f1f");
+    sky.addColorStop(0.65, "#152642");
+    sky.addColorStop(1, "#223452");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+
+    c.fillStyle = "#c9d9eb";
+    c.beginPath();
+    c.moveTo(0, h * 0.86);
+    c.quadraticCurveTo(w * 0.5, h * 0.8, w, h * 0.87);
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
+
+    const now = new Date();
+    const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+    if (timeStr !== snowClockState.lastKey || Math.abs(w - snowClockState.lastW) > 12 || Math.abs(h - snowClockState.lastH) > 12) {
+      if (snowClockState.lastKey && snowClockState.lastKey !== timeStr) {
+        snowClockState.settled.forEach((f) => {
+          if (snowClockState.shedding.length < 400) {
+            snowClockState.shedding.push({
+              x: f.x, y: f.y, vx: (Math.random() - 0.5) * 40, vy: 20 + Math.random() * 60, r: f.r, life: 1.0
+            });
+          }
+        });
+      }
+      snowClockState.lastKey = timeStr;
+      snowClockState.lastW = w;
+      snowClockState.lastH = h;
+      const pts = sampleTextPoints(timeStr, w, h, w < 450 ? 6 : 4);
+      snowClockState.settled = pts.map((pt, idx) => ({
+        x: pt.x + (rand(idx + 3) - 0.5) * 2,
+        y: pt.y - h * (0.05 + rand(idx + 9) * 0.35),
+        tx: pt.x,
+        ty: pt.y,
+        r: Math.max(1.2, Math.min(w, h) * 0.0036),
+        settled: false
+      }));
+    }
+
+    c.fillStyle = "rgba(180, 210, 240, 0.06)";
+    c.font = `bold ${Math.round(Math.min(w * 0.2, h * 0.36))}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(timeStr, w / 2, h * 0.45);
+
+    c.fillStyle = "rgba(242, 248, 255, 0.94)";
+    snowClockState.settled.forEach((f) => {
+      if (!f.settled) {
+        f.y += (f.ty - f.y) * 0.08 + 1.1;
+        if (f.y >= f.ty) { f.y = f.ty; f.settled = true; }
+      }
+      c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill();
+    });
+
+    for (let i = snowClockState.shedding.length - 1; i >= 0; i--) {
+      const s = snowClockState.shedding[i];
+      s.x += s.vx * 0.016;
+      s.vy += 4.5;
+      s.y += s.vy * 0.016;
+      s.life -= 0.008;
+      if (s.y > h * 0.88 || s.life <= 0) {
+        snowClockState.shedding.splice(i, 1);
+      } else {
+        c.fillStyle = `rgba(235, 245, 255, ${Math.max(0, s.life)})`;
+        c.beginPath(); c.arc(s.x, s.y, s.r, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    c.fillStyle = "rgba(255, 255, 255, 0.65)";
+    snowClockState.falling.forEach((p) => {
+      const fx = ((p.x * w + Math.sin(t + p.phase) * 22) % w + w) % w;
+      const fy = ((p.y * h + t * p.vy * h) % h);
+      c.beginPath(); c.arc(fx, fy, Math.max(1, Math.min(w, h) * 0.0022 * p.r), 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  const analogSnowFlakes = Array.from({ length: 90 }, (_, i) => ({
+    hand: i % 3 === 0 ? "h" : "m",
+    pos: 0.15 + rand(i + 20) * 0.8,
+    size: 1.4 + rand(i + 40) * 1.8,
+    falling: false,
+    x: 0, y: 0, vy: 0
+  }));
+
+  function drawSnowAnalogClock(c, w, h, t) {
+    const bg = c.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
+    bg.addColorStop(0, "#1c283d");
+    bg.addColorStop(1, "#090d16");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const radius = Math.min(w, h) * 0.34;
+
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      const r1 = radius * 0.88;
+      const r2 = radius * (i % 3 === 0 ? 0.98 : 0.94);
+      c.strokeStyle = i % 3 === 0 ? "rgba(220, 235, 255, 0.75)" : "rgba(180, 205, 235, 0.35)";
+      c.lineWidth = i % 3 === 0 ? Math.max(2, radius * 0.02) : Math.max(1, radius * 0.01);
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      c.stroke();
+    }
+
+    const now = new Date();
+    const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+    const min = now.getMinutes() + sec / 60;
+    const hr = (now.getHours() % 12) + min / 60;
+
+    const aHr = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+    const aMin = (min / 60) * Math.PI * 2 - Math.PI / 2;
+    const aSec = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+
+    function drawHand(angle, len, widthPx, color) {
+      c.strokeStyle = color;
+      c.lineWidth = widthPx;
+      c.lineCap = "round";
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len); c.stroke();
+    }
+
+    drawHand(aHr, radius * 0.54, Math.max(4, radius * 0.045), "#cfdbe8");
+    drawHand(aMin, radius * 0.78, Math.max(3, radius * 0.03), "#e8f1fa");
+    drawHand(aSec, radius * 0.86, Math.max(1.5, radius * 0.012), "#7ab8ff");
+
+    c.fillStyle = "#e8f1fa";
+    c.beginPath(); c.arc(cx, cy, Math.max(4, radius * 0.035), 0, Math.PI * 2); c.fill();
+
+    analogSnowFlakes.forEach((f) => {
+      const angle = f.hand === "h" ? aHr : aMin;
+      const len = f.hand === "h" ? radius * 0.54 : radius * 0.78;
+      if (!f.falling) {
+        f.x = cx + Math.cos(angle) * (len * f.pos);
+        f.y = cy + Math.sin(angle) * (len * f.pos) - 2;
+        if (Math.sin(angle) > 0.45 && Math.random() < 0.03) {
+          f.falling = true; f.vy = 20;
+        }
+      } else {
+        f.vy += 3.5;
+        f.y += f.vy * 0.016;
+        f.x += Math.sin(t * 2 + f.pos * 10) * 0.4;
+        if (f.y > h) { f.falling = false; f.pos = 0.15 + Math.random() * 0.8; }
+      }
+      c.fillStyle = "rgba(245, 250, 255, 0.9)";
+      c.beginPath(); c.arc(f.x, f.y, Math.max(1.2, radius * 0.012 * f.size), 0, Math.PI * 2); c.fill();
+    });
+
+    c.fillStyle = "rgba(255, 255, 255, 0.45)";
+    particles.slice(0, 70).forEach((p) => {
+      const fx = ((p.x * w + Math.sin(t + p.phase) * 18) % w + w) % w;
+      const fy = ((p.y * h + t * p.vy * h * 0.7) % h);
+      c.beginPath(); c.arc(fx, fy, Math.max(1, Math.min(w, h) * 0.002 * p.size), 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  const batClockState = {
+    lastKey: "", lastW: 0, lastH: 0,
+    bats: Array.from({ length: 190 }, (_, i) => ({
+      x: rand(i + 1) * 1000, y: rand(i + 99) * 600, tx: 500, ty: 300, wingPhase: rand(i + 300) * 6.28, roam: false
+    }))
+  };
+
+  function drawBatFlockClock(c, w, h, t) {
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#12081c");
+    sky.addColorStop(0.55, "#3a1638");
+    sky.addColorStop(1, "#140914");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+
+    const mx = w * 0.5;
+    const my = h * 0.46;
+    const mr = Math.min(w, h) * 0.25;
+    const glow = c.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 1.7);
+    glow.addColorStop(0, "rgba(255, 215, 175, 0.92)");
+    glow.addColorStop(0.5, "rgba(225, 110, 120, 0.32)");
+    glow.addColorStop(1, "rgba(58, 22, 56, 0)");
+    c.fillStyle = glow;
+    c.beginPath(); c.arc(mx, my, mr * 1.7, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = "rgba(255, 230, 195, 0.92)";
+    c.beginPath(); c.arc(mx, my, mr * 0.72, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = "#0a050d";
+    c.beginPath();
+    c.moveTo(0, h * 0.85);
+    c.quadraticCurveTo(w * 0.25, h * 0.76, w * 0.55, h * 0.84);
+    c.quadraticCurveTo(w * 0.82, h * 0.78, w, h * 0.86);
+    c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+
+    const now = new Date();
+    const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+    if (timeStr !== batClockState.lastKey || Math.abs(w - batClockState.lastW) > 15 || Math.abs(h - batClockState.lastH) > 15) {
+      batClockState.lastKey = timeStr;
+      batClockState.lastW = w;
+      batClockState.lastH = h;
+      const pts = sampleTextPoints(timeStr, w, h, w < 450 ? 7 : 5);
+      batClockState.bats.forEach((b, idx) => {
+        if (pts.length > 0 && idx < Math.min(batClockState.bats.length - 15, pts.length)) {
+          const p = pts[Math.floor((idx / Math.min(batClockState.bats.length - 15, pts.length)) * pts.length)];
+          b.tx = p.x; b.ty = p.y; b.roam = false;
+        } else {
+          b.roam = true;
+        }
+      });
+    }
+
+    c.strokeStyle = "#120816";
+    c.lineWidth = Math.max(1.6, Math.min(w, h) * 0.003);
+    const wing = Math.max(4, Math.min(w, h) * 0.0085);
+
+    batClockState.bats.forEach((b, idx) => {
+      if (b.roam) {
+        b.tx = ((rand(idx + 5) * 0.8 + 0.1) * w) + Math.sin(t * 0.8 + idx) * (w * 0.15);
+        b.ty = ((rand(idx + 17) * 0.5 + 0.15) * h) + Math.cos(t * 0.9 + idx) * (h * 0.12);
+      }
+      b.x += (b.tx + Math.sin(t * 3 + idx) * 2.5 - b.x) * 0.08;
+      b.y += (b.ty + Math.cos(t * 2.7 + idx) * 2.5 - b.y) * 0.08;
+
+      const flap = Math.sin(t * 11 + b.wingPhase) * (wing * 0.55);
+      c.beginPath();
+      c.moveTo(b.x - wing, b.y + flap);
+      c.quadraticCurveTo(b.x - wing * 0.4, b.y - wing * 0.4, b.x, b.y);
+      c.quadraticCurveTo(b.x + wing * 0.4, b.y - wing * 0.4, b.x + wing, b.y + flap);
+      c.stroke();
+    });
+  }
+
+  const weatherState = { fetchedAt: 0, temp: -2, code: 71, wind: 12, isDay: 0, loading: false };
+  async function fetchLiveWeather() {
+    const now = Date.now();
+    if (weatherState.loading || now - weatherState.fetchedAt < 900000) return;
+    weatherState.loading = true;
+    try {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=48.4647&longitude=35.0462&current=temperature_2m,weather_code,wind_speed_10m,is_day");
+      const d = await r.json();
+      if (d && d.current) {
+        weatherState.temp = Math.round(d.current.temperature_2m);
+        weatherState.code = d.current.weather_code;
+        weatherState.wind = Math.round(d.current.wind_speed_10m);
+        weatherState.isDay = d.current.is_day;
+        weatherState.fetchedAt = Date.now();
+      }
+    } catch (e) {} finally {
+      weatherState.loading = false;
+    }
+  }
+
+  function weatherLabel(code) {
+    if (code === 0) return "Ясно";
+    if (code <= 3) return "Облачно";
+    if (code <= 48) return "Туман";
+    if (code <= 67 || (code >= 80 && code <= 82)) return "Дождь";
+    if (code <= 77 || code >= 85) return "Снег";
+    return "Гроза";
+  }
+
+  function drawLiveWeather(c, w, h, t) {
+    fetchLiveWeather();
+    const isDay = weatherState.isDay === 1;
+    const isRain = (weatherState.code >= 51 && weatherState.code <= 67) || (weatherState.code >= 80 && weatherState.code <= 82);
+    const isSnow = (weatherState.code >= 71 && weatherState.code <= 77) || weatherState.code === 85 || weatherState.code === 86;
+
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    if (isDay) {
+      sky.addColorStop(0, "#1c4a78"); sky.addColorStop(0.65, "#4c82ad"); sky.addColorStop(1, "#8bb5cf");
+    } else {
+      sky.addColorStop(0, "#081021"); sky.addColorStop(0.65, "#172947"); sky.addColorStop(1, "#2a3c59");
+    }
+    c.fillStyle = sky; c.fillRect(0, 0, w, h);
+
+    c.fillStyle = isDay ? "rgba(255, 240, 180, 0.9)" : "rgba(235, 244, 255, 0.85)";
+    c.beginPath(); c.arc(w * 0.76, h * 0.28, Math.min(w, h) * 0.065, 0, Math.PI * 2); c.fill();
+
+    for (let i = 0; i < 6; i++) {
+      const cx = ((w * (0.1 + i * 0.2) + t * (8 + weatherState.wind * 0.6)) % (w + 180)) - 90;
+      const cy = h * (0.22 + (i % 3) * 0.09);
+      c.fillStyle = isDay ? "rgba(255, 255, 255, 0.25)" : "rgba(180, 200, 230, 0.14)";
+      c.beginPath(); c.ellipse(cx, cy, w * 0.12, h * 0.045, 0, 0, Math.PI * 2); c.fill();
+    }
+
+    c.fillStyle = isDay ? "#1f3d38" : "#0b1524";
+    c.beginPath();
+    c.moveTo(0, h * 0.78);
+    c.quadraticCurveTo(w * 0.3, h * 0.68, w * 0.6, h * 0.76);
+    c.quadraticCurveTo(w * 0.85, h * 0.7, w, h * 0.78);
+    c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+
+    if (isRain) {
+      c.strokeStyle = "rgba(190, 220, 255, 0.4)"; c.lineWidth = 1.2;
+      for (let i = 0; i < 80; i++) {
+        const rx = ((rand(i * 3) * w + t * 35) % w);
+        const ry = ((rand(i * 7) * h + t * 420) % h);
+        c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 3, ry + 14); c.stroke();
+      }
+    } else if (isSnow) {
+      c.fillStyle = "rgba(245, 250, 255, 0.8)";
+      particles.slice(0, 90).forEach((p) => {
+        const sx = ((p.x * w + Math.sin(t + p.phase) * 20) % w + w) % w;
+        const sy = ((p.y * h + t * p.vy * h) % h);
+        c.beginPath(); c.arc(sx, sy, Math.max(1.2, Math.min(w, h) * 0.003 * p.size), 0, Math.PI * 2); c.fill();
+      });
+    }
+
+    const tempStr = (weatherState.temp > 0 ? "+" : "") + weatherState.temp + "°";
+    c.fillStyle = "rgba(255, 252, 245, 0.92)";
+    c.font = `300 ${Math.round(Math.min(w, h) * 0.2)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+    c.textAlign = "left"; c.textBaseline = "bottom";
+    c.fillText(tempStr, w * 0.09, h * 0.86);
+
+    c.fillStyle = "rgba(230, 238, 248, 0.76)";
+    c.font = `400 ${Math.round(Math.min(w, h) * 0.045)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+    c.fillText(`${weatherLabel(weatherState.code)}  •  Ветер ${weatherState.wind} км/ч`, w * 0.095, h * 0.91);
+  }
+
+  const cryptoState = {
+    fetchedAt: 0, loading: false,
+    coins: [
+      { sym: "BTC", price: 98420, change: 2.4, color: "#f7931a" },
+      { sym: "ETH", price: 3680, change: 1.8, color: "#627eea" },
+      { sym: "SOL", price: 228, change: -0.9, color: "#14f195" }
+    ]
+  };
+
+  async function fetchCrypto() {
+    const now = Date.now();
+    if (cryptoState.loading || now - cryptoState.fetchedAt < 60000) return;
+    cryptoState.loading = true;
+    try {
+      const r = await fetch("https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22%5D");
+      const arr = await r.json();
+      if (Array.isArray(arr)) {
+        arr.forEach((item) => {
+          const sym = item.symbol.replace("USDT", "");
+          const target = cryptoState.coins.find((c) => c.sym === sym);
+          if (target) { target.price = Number(item.lastPrice); target.change = Number(item.priceChangePercent); }
+        });
+        cryptoState.fetchedAt = Date.now();
+      }
+    } catch (e) {} finally {
+      cryptoState.loading = false;
+    }
+  }
+
+  function drawCryptoHorizon(c, w, h, t) {
+    fetchCrypto();
+    const bg = c.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#050711"); bg.addColorStop(0.58, "#121029"); bg.addColorStop(1, "#060812");
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 60; i++) {
+      const sx = rand(i + 8) * w;
+      const sy = rand(i + 48) * h * 0.65;
+      c.fillStyle = `rgba(210, 225, 255, ${0.3 + 0.5 * Math.sin(t + i)})`;
+      c.fillRect(sx, sy, 1.5, 1.5);
+    }
+
+    const horizon = h * 0.68;
+    cryptoState.coins.forEach((coin, idx) => {
+      c.strokeStyle = coin.color;
+      c.lineWidth = Math.max(1.5, Math.min(w, h) * 0.003);
+      c.globalAlpha = 0.55;
+      c.beginPath();
+      for (let x = 0; x <= w; x += Math.max(12, w / 60)) {
+        const y = horizon + Math.sin(x * 0.01 + t * (1.2 + idx * 0.3) + idx * 2) * (h * 0.04) + (idx - 1) * (h * 0.03);
+        if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke(); c.globalAlpha = 1;
+    });
+
+    cryptoState.coins.forEach((coin, idx) => {
+      const cx = w * (0.23 + idx * 0.27);
+      const cy = h * 0.4 + Math.sin(t * 0.9 + idx * 1.8) * (h * 0.025);
+      const r = Math.min(w, h) * 0.085;
+
+      const glow = c.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.8);
+      glow.addColorStop(0, coin.color + "55"); glow.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, r * 1.8, 0, Math.PI * 2); c.fill();
+
+      c.strokeStyle = coin.color; c.lineWidth = Math.max(1.5, r * 0.06);
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+
+      c.fillStyle = "#f4f6fa";
+      c.font = `600 ${Math.round(r * 0.55)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(coin.sym, cx, cy);
+
+      const priceText = "$" + (coin.price >= 1000 ? Math.round(coin.price).toLocaleString("en-US") : coin.price.toFixed(1));
+      c.fillStyle = "#eef2f7";
+      c.font = `500 ${Math.round(r * 0.46)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      c.fillText(priceText, cx, cy + r * 1.55);
+
+      const chg = (coin.change >= 0 ? "+" : "") + coin.change.toFixed(1) + "%";
+      c.fillStyle = coin.change >= 0 ? "#4ade80" : "#f87171";
+      c.font = `500 ${Math.round(r * 0.34)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      c.fillText(chg, cx, cy + r * 2.15);
+    });
+  }
+
   window.ArtGallery = {
     SCENES: {
+      "snow-digital-clock": { title: "Снежные цифры (часы)", draw: drawSnowDigitalClock },
+      "snow-analog-clock": { title: "Снежные стрелки (часы)", draw: drawSnowAnalogClock },
+      "bat-flock-clock": { title: "Летучие мыши (часы)", draw: drawBatFlockClock },
+      "live-weather": { title: "Живая погода (Днепр)", draw: drawLiveWeather },
+      "crypto-horizon": { title: "Крипто-пульс (BTC / ETH / SOL)", draw: drawCryptoHorizon },
       "starry-sea": { title: "Звёздная ночь над морем", draw: drawStarrySea },
       "autumn-forest": { title: "Золотой осенний лес", draw: drawAutumnForest },
       "sakura-garden": { title: "Японский сад сакуры", draw: drawSakuraGarden },
