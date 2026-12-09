@@ -915,6 +915,66 @@
     c.fillStyle = moonGlow;
     c.fillRect(0, 0, w, h);
 
+    // Subtle distant winter mountains & soft New Year pine silhouettes (muted, non-distracting)
+    c.fillStyle = "rgba(18, 34, 60, 0.65)";
+    c.beginPath();
+    c.moveTo(0, h * 0.86);
+    c.lineTo(w * 0.16, h * 0.66);
+    c.lineTo(w * 0.34, h * 0.78);
+    c.lineTo(w * 0.56, h * 0.62);
+    c.lineTo(w * 0.78, h * 0.77);
+    c.lineTo(w * 0.92, h * 0.68);
+    c.lineTo(w, h * 0.82);
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
+
+    // Soft pine silhouettes on left and right flanks
+    const pinePositions = [0.06, 0.11, 0.16, 0.22, 0.78, 0.84, 0.89, 0.94];
+    pinePositions.forEach((px, idx) => {
+      const tx = w * px;
+      const baseY = h * (0.85 - Math.sin(px * Math.PI) * 0.04);
+      const treeH = h * (0.11 + (idx % 3) * 0.035);
+      const treeW = Math.min(w, h) * (0.045 + (idx % 2) * 0.012);
+      c.fillStyle = idx % 2 === 0 ? "rgba(14, 27, 48, 0.82)" : "rgba(19, 36, 62, 0.74)";
+      for (let tier = 0; tier < 3; tier++) {
+        const ty = baseY - treeH * (0.28 * tier);
+        const tw = treeW * (1 - tier * 0.24);
+        const th = treeH * 0.48;
+        c.beginPath();
+        c.moveTo(tx, ty - th);
+        c.lineTo(tx - tw, ty);
+        c.lineTo(tx + tw, ty);
+        c.closePath();
+        c.fill();
+      }
+      // Subtle snow dusting on upper pine tips
+      c.fillStyle = "rgba(195, 218, 242, 0.22)";
+      c.beginPath();
+      c.moveTo(tx, baseY - treeH * 1.04);
+      c.lineTo(tx - treeW * 0.28, baseY - treeH * 0.84);
+      c.lineTo(tx + treeW * 0.28, baseY - treeH * 0.84);
+      c.closePath();
+      c.fill();
+    });
+
+    // Tiny distant cozy cabin silhouette on the left slope with a soft warm window
+    const cabX = w * 0.27;
+    const cabY = h * 0.805;
+    const cabW = Math.min(w, h) * 0.042;
+    const cabH = cabW * 0.65;
+    c.fillStyle = "rgba(14, 24, 42, 0.85)";
+    c.fillRect(cabX - cabW / 2, cabY - cabH, cabW, cabH);
+    c.beginPath();
+    c.moveTo(cabX - cabW * 0.62, cabY - cabH);
+    c.lineTo(cabX, cabY - cabH * 1.65);
+    c.lineTo(cabX + cabW * 0.62, cabY - cabH);
+    c.closePath();
+    c.fill();
+    c.fillStyle = "rgba(255, 204, 125, 0.42)";
+    c.fillRect(cabX - cabW * 0.16, cabY - cabH * 0.62, cabW * 0.32, cabH * 0.34);
+
     // Snowy ground hill
     const groundYAt = (xNorm) => h * (0.855 - Math.sin(xNorm * Math.PI) * 0.045);
     c.fillStyle = "#c8daed";
@@ -1171,6 +1231,30 @@
     bg.addColorStop(1, "#070b13");
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
+
+    // Subtle muted winter horizon & pine silhouettes at the bottom (low contrast, non-distracting)
+    c.fillStyle = "rgba(15, 25, 42, 0.55)";
+    c.beginPath();
+    c.moveTo(0, h * 0.89);
+    c.quadraticCurveTo(w * 0.5, h * 0.83, w, h * 0.89);
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
+
+    [0.08, 0.14, 0.21, 0.79, 0.86, 0.93].forEach((px, idx) => {
+      const tx = w * px;
+      const baseY = h * 0.895;
+      const treeH = h * (0.08 + (idx % 2) * 0.03);
+      const treeW = Math.min(w, h) * 0.035;
+      c.fillStyle = "rgba(12, 20, 35, 0.65)";
+      c.beginPath();
+      c.moveTo(tx, baseY - treeH);
+      c.lineTo(tx - treeW, baseY);
+      c.lineTo(tx + treeW, baseY);
+      c.closePath();
+      c.fill();
+    });
 
     const cx = w / 2;
     const cy = h / 2;
