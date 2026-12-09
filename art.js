@@ -14,11 +14,13 @@
     hueShift: rand(i + 1200)
   }));
 
+  // Natural dark frames + borderless mode
   function drawFrameAndMat(c, w, h, frameMode) {
     if (frameMode === "none") return;
 
     const minDim = Math.min(w, h);
     if (frameMode === "ebony") {
+      // Sleek matte black gallery frame without wide mat
       const frameW = Math.max(6, Math.round(minDim * 0.032));
       c.fillStyle = "#141416";
       c.fillRect(0, 0, w, frameW);
@@ -26,6 +28,7 @@
       c.fillRect(0, 0, frameW, h);
       c.fillRect(w - frameW, 0, frameW, h);
 
+      // Subtle beveled edge
       c.strokeStyle = "rgba(255, 255, 255, 0.07)";
       c.lineWidth = 1.5;
       c.strokeRect(frameW, frameW, w - frameW * 2, h - frameW * 2);
@@ -36,24 +39,29 @@
       return;
     }
 
+    // Default: "walnut" — natural dark walnut wood + deep charcoal mat
     const frameW = Math.max(8, Math.round(minDim * 0.038));
     const matW = Math.max(6, Math.round(minDim * 0.03));
     const total = frameW + matW;
 
+    // Deep charcoal/espresso passe-partout (dark, non-distracting)
     c.fillStyle = "#191715";
     c.fillRect(frameW, frameW, w - frameW * 2, matW);
     c.fillRect(frameW, h - frameW - matW, w - frameW * 2, matW);
     c.fillRect(frameW, frameW, matW, h - frameW * 2);
     c.fillRect(w - frameW - matW, frameW, matW, h - frameW * 2);
 
+    // Subtle dark bronze inner fillet
     c.strokeStyle = "#3a2d1f";
     c.lineWidth = Math.max(1.5, minDim * 0.003);
     c.strokeRect(frameW, frameW, w - frameW * 2, h - frameW * 2);
 
+    // Inner bevel shadow onto canvas
     c.strokeStyle = "rgba(0, 0, 0, 0.65)";
     c.lineWidth = Math.max(2, minDim * 0.005);
     c.strokeRect(total - 1, total - 1, w - total * 2 + 2, h - total * 2 + 2);
 
+    // Mitered dark walnut wood bars
     const gTop = c.createLinearGradient(0, 0, 0, frameW);
     gTop.addColorStop(0, "#1c120c");
     gTop.addColorStop(0.22, "#462f20");
@@ -95,6 +103,7 @@
     c.moveTo(w - frameW, frameW); c.lineTo(w, 0); c.lineTo(w, h); c.lineTo(w - frameW, h - frameW);
     c.closePath(); c.fill();
 
+    // Subtle wood grain lines
     c.save();
     c.strokeStyle = "rgba(18, 10, 5, 0.28)";
     c.lineWidth = 1;
@@ -104,6 +113,7 @@
     }
     c.restore();
 
+    // Mitered corner seams
     c.strokeStyle = "rgba(0, 0, 0, 0.6)";
     c.lineWidth = 1.5;
     c.beginPath();
@@ -114,6 +124,7 @@
     c.stroke();
   }
 
+  // 1. Starry Sea
   function drawStarrySea(c, w, h, t) {
     const horizon = h * 0.62;
     const sky = c.createLinearGradient(0, 0, 0, horizon);
@@ -208,6 +219,7 @@
     c.fill();
   }
 
+  // 2. Autumn Forest
   function drawAutumnForest(c, w, h, t) {
     const bg = c.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, "#f3c778");
@@ -290,6 +302,7 @@
     });
   }
 
+  // 3. Sakura Garden
   function drawSakuraGarden(c, w, h, t) {
     const sky = c.createLinearGradient(0, 0, 0, h * 0.65);
     sky.addColorStop(0, "#241938");
@@ -365,6 +378,7 @@
     });
   }
 
+  // 4. Aurora Fjord
   function drawAuroraFjord(c, w, h, t) {
     const horizon = h * 0.64;
     const sky = c.createLinearGradient(0, 0, 0, horizon);
@@ -423,6 +437,7 @@
     }
   }
 
+  // 5. Mountain Dawn
   function drawMountainDawn(c, w, h, t) {
     const sky = c.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, "#2b3a55");
@@ -485,6 +500,7 @@
     }
   }
 
+  // 6. Rainy Night City (Neon Reflections)
   function drawRainyTokyo(c, w, h, t) {
     const horizon = h * 0.6;
     const sky = c.createLinearGradient(0, 0, 0, horizon);
@@ -493,6 +509,7 @@
     c.fillStyle = sky;
     c.fillRect(0, 0, w, horizon);
 
+    // City skyline & glowing windows
     for (let i = 0; i < 18; i++) {
       const bw = w * (0.045 + rand(i + 2) * 0.05);
       const bh = h * (0.16 + rand(i + 9) * 0.34);
@@ -501,10 +518,12 @@
       c.fillStyle = i % 2 === 0 ? "#100d20" : "#16112b";
       c.fillRect(bx, by, bw + 2, bh);
 
+      // Neon sign accents
       if (i % 3 === 0) {
         c.fillStyle = i % 6 === 0 ? "rgba(255, 65, 130, 0.72)" : "rgba(45, 225, 240, 0.7)";
         c.fillRect(bx + bw * 0.2, by + bh * 0.25, bw * 0.55, Math.max(3, h * 0.012));
       }
+      // Warm windows
       c.fillStyle = "rgba(255, 215, 130, 0.35)";
       for (let wy = by + 12; wy < horizon - 12; wy += Math.max(10, h * 0.035)) {
         if (rand(i * 31 + wy) > 0.45) {
@@ -513,6 +532,7 @@
       }
     }
 
+    // Wet street reflections
     const street = c.createLinearGradient(0, horizon, 0, h);
     street.addColorStop(0, "#120e22");
     street.addColorStop(1, "#05040a");
@@ -529,6 +549,7 @@
       c.fillRect(rx, ry, rw, rh);
     }
 
+    // Falling rain streaks
     c.strokeStyle = "rgba(180, 210, 255, 0.28)";
     c.lineWidth = Math.max(1, w * 0.001);
     for (let i = 0; i < 90; i++) {
@@ -541,6 +562,7 @@
     }
   }
 
+  // 7. Emerald Waterfall
   function drawEmeraldWaterfall(c, w, h, t) {
     const bg = c.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, "#1d4238");
@@ -549,6 +571,7 @@
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
 
+    // Sunbeams through canopy
     for (let i = 0; i < 4; i++) {
       const bx = w * (0.2 + i * 0.15) + Math.sin(t * 0.4 + i) * 12;
       const g = c.createLinearGradient(bx, 0, bx + w * 0.12, h * 0.8);
@@ -560,10 +583,12 @@
       c.closePath(); c.fill();
     }
 
+    // Cliff walls
     c.fillStyle = "#16241f";
     c.fillRect(0, h * 0.18, w * 0.38, h * 0.65);
     c.fillRect(w * 0.62, h * 0.16, w * 0.38, h * 0.67);
 
+    // Waterfall cascade
     const wfX = w * 0.38;
     const wfW = w * 0.24;
     const wfTop = h * 0.15;
@@ -574,6 +599,7 @@
     c.fillStyle = wfGrad;
     c.fillRect(wfX, wfTop, wfW, wfBot - wfTop);
 
+    // Animated falling water streaks
     c.fillStyle = "rgba(255, 255, 255, 0.45)";
     for (let i = 0; i < 18; i++) {
       const sx = wfX + (i / 18) * wfW;
@@ -581,12 +607,14 @@
       c.fillRect(sx, sy, Math.max(2, wfW * 0.03), Math.max(12, h * 0.08));
     }
 
+    // Pool at base
     const pool = c.createLinearGradient(0, wfBot, 0, h);
     pool.addColorStop(0, "#1a5c54");
     pool.addColorStop(1, "#092422");
     c.fillStyle = pool;
     c.fillRect(0, wfBot, w, h - wfBot);
 
+    // Rising mist at waterfall base
     for (let i = 0; i < 10; i++) {
       const mx = wfX + (i / 10) * wfW + Math.sin(t + i) * 14;
       const my = wfBot + Math.cos(t * 0.8 + i) * 6;
@@ -599,6 +627,7 @@
     }
   }
 
+  // 8. Desert Night Dunes
   function drawDesertDunes(c, w, h, t) {
     const sky = c.createLinearGradient(0, 0, 0, h * 0.65);
     sky.addColorStop(0, "#070b1a");
@@ -607,6 +636,7 @@
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
 
+    // Stars
     for (let i = 0; i < 80; i++) {
       const sx = rand(i + 15) * w;
       const sy = rand(i + 45) * h * 0.6;
@@ -615,11 +645,13 @@
       c.fillRect(sx, sy, 1.8, 1.8);
     }
 
+    // Crescent-like moon glow
     c.fillStyle = "rgba(255, 232, 185, 0.88)";
     c.beginPath();
     c.arc(w * 0.28, h * 0.25, Math.min(w, h) * 0.045, 0, Math.PI * 2);
     c.fill();
 
+    // Moonlit dunes
     const dunes = [
       { y: 0.62, amp: 0.08, c1: "#5e4352", c2: "#382534", seed: 1 },
       { y: 0.74, amp: 0.09, c1: "#47313d", c2: "#241621", seed: 3 },
@@ -641,6 +673,7 @@
       c.fill();
     });
 
+    // Drifting sand wisps
     particles.forEach((p, i) => {
       if (i > 50) return;
       const sx = ((p.x * w + t * w * 0.06) % (w + 40)) - 20;
@@ -650,6 +683,7 @@
     });
   }
 
+  // 9. Bamboo Mist Grove
   function drawBambooMist(c, w, h, t) {
     const bg = c.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, "#1c2b24");
@@ -658,12 +692,14 @@
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
 
+    // Soft mist glow
     const mist = c.createRadialGradient(w * 0.5, h * 0.4, 20, w * 0.5, h * 0.4, Math.max(w, h) * 0.6);
     mist.addColorStop(0, "rgba(215, 235, 220, 0.24)");
     mist.addColorStop(1, "rgba(215, 235, 220, 0)");
     c.fillStyle = mist;
     c.fillRect(0, 0, w, h);
 
+    // Swaying bamboo stalks
     for (let i = 0; i < 14; i++) {
       const bx = w * (0.06 + (i / 14) * 0.88);
       const sway = Math.sin(t * 0.8 + i) * (w * 0.008);
@@ -676,6 +712,7 @@
       c.stroke();
     }
 
+    // Fireflies
     particles.forEach((p, i) => {
       if (i > 40) return;
       const fx = p.x * w + Math.sin(t * 0.9 + p.phase) * 28;
@@ -688,6 +725,7 @@
     });
   }
 
+  // 10. Alpine Winter Evening
   function drawAlpineSnow(c, w, h, t) {
     const sky = c.createLinearGradient(0, 0, 0, h * 0.68);
     sky.addColorStop(0, "#101b33");
@@ -696,6 +734,7 @@
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
 
+    // Snowy peaks
     c.fillStyle = "#222e47";
     c.beginPath();
     c.moveTo(0, h * 0.75);
@@ -708,12 +747,14 @@
     c.closePath();
     c.fill();
 
+    // Snow slopes
     const snow = c.createLinearGradient(0, h * 0.7, 0, h);
     snow.addColorStop(0, "#aebfd6");
     snow.addColorStop(1, "#5c6f8c");
     c.fillStyle = snow;
     c.fillRect(0, h * 0.74, w, h * 0.26);
 
+    // Falling snow
     particles.forEach((p, i) => {
       if (i > 120) return;
       const sx = ((p.x * w + Math.sin(t * 0.9 + p.phase) * 20) % (w + 20));
@@ -725,6 +766,7 @@
     });
   }
 
+  // 11. Ocean Sunset
   function drawOceanSunset(c, w, h, t) {
     const horizon = h * 0.58;
     const sky = c.createLinearGradient(0, 0, 0, horizon);
@@ -759,6 +801,7 @@
     }
   }
 
+  // 12. Bioluminescent Bay
   function drawBioluminescentBay(c, w, h, t) {
     const horizon = h * 0.56;
     const sky = c.createLinearGradient(0, 0, 0, horizon);
@@ -780,6 +823,7 @@
     c.fillStyle = sea;
     c.fillRect(0, horizon, w, h - horizon);
 
+    // Glowing cyan bioluminescent wave crests
     for (let row = 0; row < 16; row++) {
       const p = row / 16;
       const y = horizon + p * (h - horizon);
@@ -806,8 +850,10 @@
     });
   }
 
+
+  // Helper: sample pixel coordinates for a text string on an offscreen canvas
   const textSampleCanvas = document.createElement("canvas");
-  const textSampleCtx = textSampleCanvas.getContext("2d", { willReadFrequently: true });
+  const textSampleCtx = textSampleCanvas.getContext("2d");
   function sampleTextPoints(text, w, h, step) {
     const sw = 320;
     const sh = 140;
@@ -829,40 +875,86 @@
     for (let y = 0; y < sh; y += step) {
       for (let x = 0; x < sw; x += step) {
         if (data[(y * sw + x) * 4 + 3] > 128) {
-          pts.push({ x: offsetX + x * scale, y: offsetY + y * scale });
+          pts.push({
+            x: offsetX + x * scale,
+            y: offsetY + y * scale
+          });
         }
       }
     }
     return pts;
   }
 
-  const snowClockState = {
-    lastKey: "",
-    lastW: 0,
-    lastH: 0,
-    settled: [],
-    falling: Array.from({ length: 140 }, (_, i) => ({
-      x: rand(i + 10),
-      y: rand(i + 50),
-      vy: 0.05 + rand(i + 90) * 0.06,
-      r: 1.2 + rand(i + 130) * 2.0,
-      phase: rand(i + 170) * 6.28
-    })),
-    shedding: []
-  };
+  // 13. Snow Digital Clock (real falling snow, 3D sculpted digits, ledge accumulation & gravity shedding)
+  const snowDigitalStates = new WeakMap();
+
+  function getSnowDigitalState(canvas) {
+    let st = snowDigitalStates.get(canvas);
+    if (!st) {
+      st = {
+        lastT: null,
+        lastKey: "",
+        simW: 0,
+        simH: 0,
+        digitMask: null,
+        snowMask: null,
+        maskCanvas: document.createElement("canvas"),
+        maskCtx: null,
+        falling: [],
+        settled: [],
+        shedding: []
+      };
+      st.maskCtx = st.maskCanvas.getContext("2d", { willReadFrequently: true });
+      snowDigitalStates.set(canvas, st);
+    }
+    return st;
+  }
+
+  function buildDigitMask(st, timeStr, simW, simH) {
+    if (st.maskCanvas.width !== simW) st.maskCanvas.width = simW;
+    if (st.maskCanvas.height !== simH) st.maskCanvas.height = simH;
+    const mc = st.maskCtx;
+    mc.clearRect(0, 0, simW, simH);
+    mc.fillStyle = "#fff";
+    const fontSize = Math.round(Math.min(simW * 0.23, simH * 0.44));
+    mc.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+    mc.textAlign = "center";
+    mc.textBaseline = "middle";
+    mc.fillText(timeStr, simW / 2, simH * 0.47);
+    const data = mc.getImageData(0, 0, simW, simH).data;
+    const mask = new Uint8Array(simW * simH);
+    for (let i = 0; i < simW * simH; i++) {
+      mask[i] = data[i * 4 + 3] > 110 ? 1 : 0;
+    }
+    return mask;
+  }
 
   function drawSnowDigitalClock(c, w, h, t) {
+    const st = getSnowDigitalState(c.canvas);
+    const dt = st.lastT === null ? 0.016 : Math.min(0.05, Math.max(0.001, t - st.lastT));
+    st.lastT = t;
+
+    // Winter night sky
     const sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#070f1f");
-    sky.addColorStop(0.65, "#152642");
-    sky.addColorStop(1, "#223452");
+    sky.addColorStop(0, "#050b18");
+    sky.addColorStop(0.62, "#101f38");
+    sky.addColorStop(1, "#1b2d4a");
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
 
-    c.fillStyle = "#c9d9eb";
+    // Subtle winter moon glow
+    const moonGlow = c.createRadialGradient(w * 0.82, h * 0.2, 4, w * 0.82, h * 0.2, Math.min(w, h) * 0.35);
+    moonGlow.addColorStop(0, "rgba(210, 230, 255, 0.16)");
+    moonGlow.addColorStop(1, "rgba(16, 31, 56, 0)");
+    c.fillStyle = moonGlow;
+    c.fillRect(0, 0, w, h);
+
+    // Snowy ground hill
+    const groundYAt = (xNorm) => h * (0.855 - Math.sin(xNorm * Math.PI) * 0.045);
+    c.fillStyle = "#c8daed";
     c.beginPath();
-    c.moveTo(0, h * 0.86);
-    c.quadraticCurveTo(w * 0.5, h * 0.8, w, h * 0.87);
+    c.moveTo(0, h * 0.855);
+    c.quadraticCurveTo(w * 0.5, h * 0.765, w, h * 0.855);
     c.lineTo(w, h);
     c.lineTo(0, h);
     c.closePath();
@@ -871,92 +963,268 @@
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 
-    if (timeStr !== snowClockState.lastKey || Math.abs(w - snowClockState.lastW) > 12 || Math.abs(h - snowClockState.lastH) > 12) {
-      if (snowClockState.lastKey && snowClockState.lastKey !== timeStr) {
-        snowClockState.settled.forEach((f) => {
-          if (snowClockState.shedding.length < 400) {
-            snowClockState.shedding.push({
-              x: f.x, y: f.y, vx: (Math.random() - 0.5) * 40, vy: 20 + Math.random() * 60, r: f.r, life: 1.0
-            });
-          }
-        });
-      }
-      snowClockState.lastKey = timeStr;
-      snowClockState.lastW = w;
-      snowClockState.lastH = h;
-      const pts = sampleTextPoints(timeStr, w, h, w < 450 ? 6 : 4);
-      snowClockState.settled = pts.map((pt, idx) => ({
-        x: pt.x + (rand(idx + 3) - 0.5) * 2,
-        y: pt.y - h * (0.05 + rand(idx + 9) * 0.35),
-        tx: pt.x,
-        ty: pt.y,
-        r: Math.max(1.2, Math.min(w, h) * 0.0036),
-        settled: false
+    const simW = 280;
+    const simH = Math.max(120, Math.round(simW * (h / Math.max(1, w))));
+    const scaleX = w / simW;
+    const scaleY = h / simH;
+
+    if (st.simW !== simW || st.simH !== simH) {
+      st.simW = simW;
+      st.simH = simH;
+      st.digitMask = buildDigitMask(st, timeStr, simW, simH);
+      st.snowMask = new Uint8Array(simW * simH);
+      st.settled = [];
+      st.shedding = [];
+      st.lastKey = timeStr;
+      st.falling = Array.from({ length: 280 }, (_, i) => ({
+        x: rand(i + 11) * simW,
+        y: rand(i + 53) * simH * 0.88,
+        vx: 0,
+        vy: 18 + rand(i + 97) * 20,
+        r: 0.75 + rand(i + 131) * 0.85,
+        phase: rand(i + 173) * 6.28
       }));
+    } else if (timeStr !== st.lastKey) {
+      // Digit(s) changed: rebuild digit mask and release unsupported snow!
+      const newMask = buildDigitMask(st, timeStr, simW, simH);
+      const newSnowMask = new Uint8Array(simW * simH);
+      const kept = [];
+      for (let i = 0; i < st.settled.length; i++) {
+        const p = st.settled[i];
+        const idx = p.gy * simW + p.gx;
+        const below1 = p.gy + 1 < simH ? newMask[(p.gy + 1) * simW + p.gx] : 0;
+        const below2 = p.gy + 2 < simH ? newMask[(p.gy + 2) * simW + p.gx] : 0;
+        const insideNew = newMask[idx] === 1;
+        if (!insideNew && (below1 === 1 || below2 === 1)) {
+          kept.push(p);
+          newSnowMask[idx] = 1;
+        } else if (st.shedding.length < 900) {
+          st.shedding.push({
+            x: p.x,
+            y: p.y,
+            vx: (Math.random() - 0.5) * 26,
+            vy: 8 + Math.random() * 18,
+            r: p.r,
+            life: 1.0
+          });
+        }
+      }
+      st.digitMask = newMask;
+      st.snowMask = newSnowMask;
+      st.settled = kept;
+      st.lastKey = timeStr;
     }
 
-    c.fillStyle = "rgba(180, 210, 240, 0.06)";
-    c.font = `bold ${Math.round(Math.min(w * 0.2, h * 0.36))}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
+    // Draw 3D sculpted digits (solid obstacle objects)
+    const fontSizePx = Math.round(Math.min(w * 0.23, h * 0.44));
+    c.save();
+    c.font = `800 ${fontSizePx}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(timeStr, w / 2, h * 0.45);
+    const depth = Math.max(2, Math.min(w, h) * 0.008);
+    c.fillStyle = "rgba(5, 10, 20, 0.72)";
+    c.fillText(timeStr, w / 2 + depth, h * 0.47 + depth * 1.2);
 
-    c.fillStyle = "rgba(242, 248, 255, 0.94)";
-    snowClockState.settled.forEach((f) => {
-      if (!f.settled) {
-        f.y += (f.ty - f.y) * 0.08 + 1.1;
-        if (f.y >= f.ty) { f.y = f.ty; f.settled = true; }
+    const digitGrad = c.createLinearGradient(0, h * 0.25, 0, h * 0.68);
+    digitGrad.addColorStop(0, "#2b4060");
+    digitGrad.addColorStop(0.55, "#1b2b44");
+    digitGrad.addColorStop(1, "#111c2e");
+    c.fillStyle = digitGrad;
+    c.fillText(timeStr, w / 2, h * 0.47);
+
+    c.strokeStyle = "rgba(150, 195, 240, 0.32)";
+    c.lineWidth = Math.max(1, Math.min(w, h) * 0.0025);
+    c.strokeText(timeStr, w / 2, h * 0.47);
+    c.restore();
+
+    // Physics step for falling snow
+    const wind = Math.sin(t * 0.35) * 6;
+    const gravity = 28;
+    for (let i = 0; i < st.falling.length; i++) {
+      const f = st.falling[i];
+      f.vy = Math.min(46, f.vy + gravity * dt * 0.4);
+      const flutter = Math.sin(t * 2.4 + f.phase) * 7;
+      f.x += (f.vx + wind + flutter) * dt;
+      f.y += f.vy * dt;
+      f.vx *= 0.94;
+
+      if (f.x < 0) f.x += simW;
+      if (f.x >= simW) f.x -= simW;
+
+      const gx = Math.floor(f.x);
+      const gy = Math.floor(f.y);
+      const gSimY = groundYAt(f.x / simW) / scaleY;
+
+      if (f.y >= gSimY) {
+        f.x = Math.random() * simW;
+        f.y = -Math.random() * 10;
+        f.vx = 0;
+        f.vy = 16 + Math.random() * 20;
+        continue;
       }
-      c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill();
-    });
 
-    for (let i = snowClockState.shedding.length - 1; i >= 0; i--) {
-      const s = snowClockState.shedding[i];
-      s.x += s.vx * 0.016;
-      s.vy += 4.5;
-      s.y += s.vy * 0.016;
-      s.life -= 0.008;
-      if (s.y > h * 0.88 || s.life <= 0) {
-        snowClockState.shedding.splice(i, 1);
-      } else {
-        c.fillStyle = `rgba(235, 245, 255, ${Math.max(0, s.life)})`;
-        c.beginPath(); c.arc(s.x, s.y, s.r, 0, Math.PI * 2); c.fill();
+      if (gx >= 1 && gx < simW - 1 && gy >= 1 && gy < simH - 2) {
+        const idx = gy * simW + gx;
+        const hitDigit = st.digitMask[idx] === 1;
+        const hitSnow = st.snowMask[idx] > 0;
+        if (hitDigit || hitSnow) {
+          const aboveIdx = (gy - 1) * simW + gx;
+          const isTopSurface = st.digitMask[aboveIdx] === 0 && st.snowMask[aboveIdx] === 0;
+          if (isTopSurface && st.settled.length < 1300) {
+            // Measure left & right surface drop-off to check slope
+            const scanY = (sx) => {
+              for (let yy = Math.max(0, gy - 3); yy <= Math.min(simH - 1, gy + 5); yy++) {
+                const k = yy * simW + sx;
+                if (st.digitMask[k] === 1 || st.snowMask[k] > 0) return yy;
+              }
+              return gy + 6;
+            };
+            const yL = scanY(Math.max(0, gx - 2));
+            const yR = scanY(Math.min(simW - 1, gx + 2));
+            const steepL = yL - gy > 1;
+            const steepR = yR - gy > 1;
+
+            if (steepL && !steepR) {
+              f.x -= 1.4;
+              f.y = gy - 0.5;
+              f.vx = -18 - Math.random() * 12;
+              f.vy = 14;
+            } else if (steepR && !steepL) {
+              f.x += 1.4;
+              f.y = gy - 0.5;
+              f.vx = 18 + Math.random() * 12;
+              f.vy = 14;
+            } else if (steepL && steepR) {
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              f.x += dir * 1.4;
+              f.vx = dir * 18;
+              f.vy = 16;
+            } else if (st.snowMask[aboveIdx] === 0) {
+              // Check snow thickness below so caps stay crisp and natural
+              let pile = 0;
+              for (let py = gy; py < Math.min(simH, gy + 5); py++) {
+                if (st.snowMask[py * simW + gx] > 0) pile++;
+                else break;
+              }
+              if (pile < 3) {
+                st.snowMask[aboveIdx] = 1;
+                st.settled.push({
+                  x: f.x,
+                  y: gy - 0.25,
+                  gx,
+                  gy: gy - 1,
+                  r: f.r * (0.95 + Math.random() * 0.3)
+                });
+                f.x = Math.random() * simW;
+                f.y = -Math.random() * 10;
+                f.vx = 0;
+                f.vy = 16 + Math.random() * 20;
+              } else {
+                // Roll off full snowdrift
+                const dir = yL >= yR ? -1 : 1;
+                f.x += dir * 1.5;
+                f.vx = dir * 16;
+                f.vy = 14;
+              }
+            }
+          } else {
+            // Hit vertical side wall: deflect gently downward along side
+            f.vx += (Math.random() - 0.5) * 14;
+          }
+        }
       }
     }
 
-    c.fillStyle = "rgba(255, 255, 255, 0.65)";
-    snowClockState.falling.forEach((p) => {
-      const fx = ((p.x * w + Math.sin(t + p.phase) * 22) % w + w) % w;
-      const fy = ((p.y * h + t * p.vy * h) % h);
-      c.beginPath(); c.arc(fx, fy, Math.max(1, Math.min(w, h) * 0.0022 * p.r), 0, Math.PI * 2); c.fill();
-    });
+    // Update shedding snow cascading off changed digits
+    for (let i = st.shedding.length - 1; i >= 0; i--) {
+      const s = st.shedding[i];
+      s.vy = Math.min(95, s.vy + 75 * dt);
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      const gSimY = groundYAt(s.x / simW) / scaleY;
+      if (s.y >= gSimY) {
+        st.shedding.splice(i, 1);
+      } else {
+        c.fillStyle = `rgba(240, 247, 255, ${0.92 * s.life})`;
+        c.beginPath();
+        c.arc(s.x * scaleX, s.y * scaleY, Math.max(1.2, s.r * scaleX * 0.9), 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    // Draw settled snowdrifts on digit ledges (soft cool shadow + bright snow top)
+    c.fillStyle = "rgba(175, 205, 238, 0.45)";
+    for (let i = 0; i < st.settled.length; i++) {
+      const p = st.settled[i];
+      c.beginPath();
+      c.arc(p.x * scaleX, p.y * scaleY + Math.max(1, scaleY * 0.35), Math.max(1.4, p.r * scaleX * 1.15), 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = "rgba(244, 249, 255, 0.96)";
+    for (let i = 0; i < st.settled.length; i++) {
+      const p = st.settled[i];
+      c.beginPath();
+      c.arc(p.x * scaleX, p.y * scaleY, Math.max(1.3, p.r * scaleX * 1.05), 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Draw falling snowflakes
+    c.fillStyle = "rgba(255, 255, 255, 0.82)";
+    for (let i = 0; i < st.falling.length; i++) {
+      const f = st.falling[i];
+      c.beginPath();
+      c.arc(f.x * scaleX, f.y * scaleY, Math.max(1, f.r * scaleX * 0.72), 0, Math.PI * 2);
+      c.fill();
+    }
   }
 
-  const analogSnowFlakes = Array.from({ length: 90 }, (_, i) => ({
-    hand: i % 3 === 0 ? "h" : "m",
-    pos: 0.15 + rand(i + 20) * 0.8,
-    size: 1.4 + rand(i + 40) * 1.8,
-    falling: false,
-    x: 0, y: 0, vy: 0
-  }));
+  // 14. Snow Analog Clock (real falling snow, collision with rotating hands, & gravity sliding off tilted edges)
+  const snowAnalogStates = new WeakMap();
+
+  function getSnowAnalogState(canvas) {
+    let st = snowAnalogStates.get(canvas);
+    if (!st) {
+      st = {
+        lastT: null,
+        lastW: 0,
+        lastH: 0,
+        flakes: []
+      };
+      snowAnalogStates.set(canvas, st);
+    }
+    return st;
+  }
 
   function drawSnowAnalogClock(c, w, h, t) {
-    const bg = c.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
-    bg.addColorStop(0, "#1c283d");
-    bg.addColorStop(1, "#090d16");
+    const st = getSnowAnalogState(c.canvas);
+    const dt = st.lastT === null ? 0.016 : Math.min(0.05, Math.max(0.001, t - st.lastT));
+    st.lastT = t;
+
+    const bg = c.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    bg.addColorStop(0, "#192438");
+    bg.addColorStop(1, "#070b13");
     c.fillStyle = bg;
     c.fillRect(0, 0, w, h);
 
     const cx = w / 2;
     const cy = h / 2;
-    const radius = Math.min(w, h) * 0.34;
+    const radius = Math.min(w, h) * 0.35;
 
+    // Subtle outer dial ring
+    c.strokeStyle = "rgba(180, 210, 245, 0.16)";
+    c.lineWidth = Math.max(1.5, radius * 0.015);
+    c.beginPath();
+    c.arc(cx, cy, radius * 1.03, 0, Math.PI * 2);
+    c.stroke();
+
+    // Sculpted hour markers
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      const r1 = radius * 0.88;
+      const r1 = radius * 0.87;
       const r2 = radius * (i % 3 === 0 ? 0.98 : 0.94);
-      c.strokeStyle = i % 3 === 0 ? "rgba(220, 235, 255, 0.75)" : "rgba(180, 205, 235, 0.35)";
-      c.lineWidth = i % 3 === 0 ? Math.max(2, radius * 0.02) : Math.max(1, radius * 0.01);
+      c.strokeStyle = i % 3 === 0 ? "rgba(225, 238, 255, 0.8)" : "rgba(180, 205, 235, 0.38)";
+      c.lineWidth = i % 3 === 0 ? Math.max(2.5, radius * 0.024) : Math.max(1.2, radius * 0.011);
+      c.lineCap = "round";
       c.beginPath();
       c.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
@@ -968,55 +1236,172 @@
     const min = now.getMinutes() + sec / 60;
     const hr = (now.getHours() % 12) + min / 60;
 
-    const aHr = (hr / 12) * Math.PI * 2 - Math.PI / 2;
-    const aMin = (min / 60) * Math.PI * 2 - Math.PI / 2;
-    const aSec = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    const hands = [
+      { key: "h", angle: (hr / 12) * Math.PI * 2 - Math.PI / 2, len: radius * 0.54, halfW: Math.max(3, radius * 0.028), color: "#c8d7e8" },
+      { key: "m", angle: (min / 60) * Math.PI * 2 - Math.PI / 2, len: radius * 0.78, halfW: Math.max(2.2, radius * 0.02), color: "#e6effa" },
+      { key: "s", angle: (sec / 60) * Math.PI * 2 - Math.PI / 2, len: radius * 0.86, halfW: Math.max(1.2, radius * 0.008), color: "#7cc0ff" }
+    ];
 
-    function drawHand(angle, len, widthPx, color) {
-      c.strokeStyle = color;
-      c.lineWidth = widthPx;
+    // Draw physical hands
+    hands.forEach((hd) => {
+      c.save();
+      c.shadowColor = "rgba(0, 0, 0, 0.45)";
+      c.shadowBlur = Math.max(3, radius * 0.04);
+      c.shadowOffsetY = Math.max(1.5, radius * 0.02);
+      c.strokeStyle = hd.color;
+      c.lineWidth = hd.halfW * 2;
       c.lineCap = "round";
-      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len); c.stroke();
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(cx + Math.cos(hd.angle) * hd.len, cy + Math.sin(hd.angle) * hd.len);
+      c.stroke();
+      c.restore();
+    });
+
+    // Center cap
+    c.fillStyle = "#eef5fc";
+    c.beginPath();
+    c.arc(cx, cy, Math.max(4, radius * 0.036), 0, Math.PI * 2);
+    c.fill();
+
+    // Initialize or rescale particles
+    if (st.flakes.length === 0 || Math.abs(w - st.lastW) > 15 || Math.abs(h - st.lastH) > 15) {
+      st.lastW = w;
+      st.lastH = h;
+      st.flakes = Array.from({ length: 240 }, (_, i) => ({
+        state: "fall",
+        x: rand(i + 13) * w,
+        y: rand(i + 47) * h,
+        vx: 0,
+        vy: radius * (0.24 + rand(i + 79) * 0.22),
+        r: Math.max(1.2, radius * (0.011 + rand(i + 113) * 0.01)),
+        phase: rand(i + 149) * 6.28,
+        hand: null,
+        along: 0,
+        offset: 0,
+        slideV: 0
+      }));
     }
 
-    drawHand(aHr, radius * 0.54, Math.max(4, radius * 0.045), "#cfdbe8");
-    drawHand(aMin, radius * 0.78, Math.max(3, radius * 0.03), "#e8f1fa");
-    drawHand(aSec, radius * 0.86, Math.max(1.5, radius * 0.012), "#7ab8ff");
+    const gravity = radius * 0.65;
+    const maxVy = radius * 0.55;
+    const wind = Math.sin(t * 0.4) * radius * 0.05;
+    const mu = 0.24; // static friction threshold (~14 deg from horizontal)
 
-    c.fillStyle = "#e8f1fa";
-    c.beginPath(); c.arc(cx, cy, Math.max(4, radius * 0.035), 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < st.flakes.length; i++) {
+      const f = st.flakes[i];
+      if (f.state === "fall") {
+        f.vy = Math.min(maxVy, f.vy + gravity * dt * 0.45);
+        f.x += (f.vx + wind + Math.sin(t * 2.2 + f.phase) * radius * 0.04) * dt;
+        f.y += f.vy * dt;
+        f.vx *= 0.94;
 
-    analogSnowFlakes.forEach((f) => {
-      const angle = f.hand === "h" ? aHr : aMin;
-      const len = f.hand === "h" ? radius * 0.54 : radius * 0.78;
-      if (!f.falling) {
-        f.x = cx + Math.cos(angle) * (len * f.pos);
-        f.y = cy + Math.sin(angle) * (len * f.pos) - 2;
-        if (Math.sin(angle) > 0.45 && Math.random() < 0.03) {
-          f.falling = true; f.vy = 20;
+        if (f.x < -10) f.x += w + 20;
+        if (f.x > w + 10) f.x -= w + 20;
+        if (f.y > h + 10) {
+          f.x = Math.random() * w;
+          f.y = -Math.random() * 20;
+          f.vx = 0;
+          f.vy = radius * (0.22 + Math.random() * 0.2);
+          continue;
+        }
+
+        // Collision test against hour, minute, and second hands
+        for (let hi = 0; hi < hands.length; hi++) {
+          const hd = hands[hi];
+          const ux = Math.cos(hd.angle);
+          const uy = Math.sin(hd.angle);
+          // Pick the upward-pointing perpendicular normal (ny <= 0)
+          let nx = -uy;
+          let ny = ux;
+          if (ny > 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          const dx = f.x - cx;
+          const dy = f.y - cy;
+          const along = dx * ux + dy * uy;
+          const perp = dx * nx + dy * ny;
+
+          if (along >= radius * 0.06 && along <= hd.len * 0.98 && Math.abs(perp) <= hd.halfW + f.r * 1.4) {
+            const steepness = Math.abs(uy);
+            if (steepness < 0.58) {
+              // Land & stick on top surface of the hand
+              f.state = "hand";
+              f.hand = hd.key;
+              f.along = along;
+              f.offset = hd.halfW + f.r * 0.65 + Math.random() * (hd.halfW * 0.5);
+              f.slideV = 0;
+            } else {
+              // Hand is too steep: snow deflects/slides downward along the slope
+              const dir = uy >= 0 ? 1 : -1;
+              f.vx += ux * dir * radius * 0.22;
+              f.vy = Math.max(f.vy, radius * 0.35);
+            }
+            break;
+          }
         }
       } else {
-        f.vy += 3.5;
-        f.y += f.vy * 0.016;
-        f.x += Math.sin(t * 2 + f.pos * 10) * 0.4;
-        if (f.y > h) { f.falling = false; f.pos = 0.15 + Math.random() * 0.8; }
-      }
-      c.fillStyle = "rgba(245, 250, 255, 0.9)";
-      c.beginPath(); c.arc(f.x, f.y, Math.max(1.2, radius * 0.012 * f.size), 0, Math.PI * 2); c.fill();
-    });
+        // Attached to a rotating hand: apply gravity along tilted axis
+        const hd = hands.find((x) => x.key === f.hand);
+        if (!hd) {
+          f.state = "fall";
+          continue;
+        }
+        const ux = Math.cos(hd.angle);
+        const uy = Math.sin(hd.angle);
+        let nx = -uy;
+        let ny = ux;
+        if (ny > 0) {
+          nx = -nx;
+          ny = -ny;
+        }
 
-    c.fillStyle = "rgba(255, 255, 255, 0.45)";
-    particles.slice(0, 70).forEach((p) => {
-      const fx = ((p.x * w + Math.sin(t + p.phase) * 18) % w + w) % w;
-      const fy = ((p.y * h + t * p.vy * h * 0.7) % h);
-      c.beginPath(); c.arc(fx, fy, Math.max(1, Math.min(w, h) * 0.002 * p.size), 0, Math.PI * 2); c.fill();
-    });
+        // Gravity component along hand: uy = sin(angle)
+        const absSin = Math.abs(uy);
+        if (absSin > mu) {
+          const sign = uy >= 0 ? 1 : -1;
+          const accel = (absSin - mu) * sign * (radius * 1.25);
+          f.slideV += accel * dt;
+          f.along += f.slideV * dt;
+        } else {
+          f.slideV *= 0.85;
+        }
+
+        const wx = cx + ux * f.along + nx * f.offset;
+        const wy = cy + uy * f.along + ny * f.offset;
+        f.x = wx;
+        f.y = wy;
+
+        // Shed snow if it slides off the tip, slides into center hub, or hand is nearly vertical
+        const tooVertical = (hd.key === "s" && absSin > 0.68) || absSin > 0.86;
+        if (f.along > hd.len || f.along < radius * 0.04 || tooVertical) {
+          f.state = "fall";
+          f.hand = null;
+          f.vx = ux * f.slideV * 0.45 + (Math.random() - 0.5) * radius * 0.08;
+          f.vy = Math.max(radius * 0.18, uy * f.slideV * 0.45 + radius * 0.14);
+        }
+      }
+
+      c.fillStyle = f.state === "hand" ? "rgba(246, 251, 255, 0.96)" : "rgba(235, 244, 255, 0.72)";
+      c.beginPath();
+      c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      c.fill();
+    }
   }
 
+  // 15. Bat Flock Clock (bats fly and form HH:MM against a crimson moonlit sky)
   const batClockState = {
-    lastKey: "", lastW: 0, lastH: 0,
+    lastKey: "",
+    lastW: 0,
+    lastH: 0,
     bats: Array.from({ length: 190 }, (_, i) => ({
-      x: rand(i + 1) * 1000, y: rand(i + 99) * 600, tx: 500, ty: 300, wingPhase: rand(i + 300) * 6.28, roam: false
+      x: rand(i + 1) * 1000,
+      y: rand(i + 99) * 600,
+      tx: 500,
+      ty: 300,
+      wingPhase: rand(i + 300) * 6.28,
+      roam: false
     }))
   };
 
@@ -1028,6 +1413,7 @@
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
 
+    // Glowing dusk moon
     const mx = w * 0.5;
     const my = h * 0.46;
     const mr = Math.min(w, h) * 0.25;
@@ -1036,17 +1422,25 @@
     glow.addColorStop(0.5, "rgba(225, 110, 120, 0.32)");
     glow.addColorStop(1, "rgba(58, 22, 56, 0)");
     c.fillStyle = glow;
-    c.beginPath(); c.arc(mx, my, mr * 1.7, 0, Math.PI * 2); c.fill();
+    c.beginPath();
+    c.arc(mx, my, mr * 1.7, 0, Math.PI * 2);
+    c.fill();
 
     c.fillStyle = "rgba(255, 230, 195, 0.92)";
-    c.beginPath(); c.arc(mx, my, mr * 0.72, 0, Math.PI * 2); c.fill();
+    c.beginPath();
+    c.arc(mx, my, mr * 0.72, 0, Math.PI * 2);
+    c.fill();
 
+    // Silhouette hills
     c.fillStyle = "#0a050d";
     c.beginPath();
     c.moveTo(0, h * 0.85);
     c.quadraticCurveTo(w * 0.25, h * 0.76, w * 0.55, h * 0.84);
     c.quadraticCurveTo(w * 0.82, h * 0.78, w, h * 0.86);
-    c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
 
     const now = new Date();
     const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
@@ -1059,7 +1453,9 @@
       batClockState.bats.forEach((b, idx) => {
         if (pts.length > 0 && idx < Math.min(batClockState.bats.length - 15, pts.length)) {
           const p = pts[Math.floor((idx / Math.min(batClockState.bats.length - 15, pts.length)) * pts.length)];
-          b.tx = p.x; b.ty = p.y; b.roam = false;
+          b.tx = p.x;
+          b.ty = p.y;
+          b.roam = false;
         } else {
           b.roam = true;
         }
@@ -1075,8 +1471,10 @@
         b.tx = ((rand(idx + 5) * 0.8 + 0.1) * w) + Math.sin(t * 0.8 + idx) * (w * 0.15);
         b.ty = ((rand(idx + 17) * 0.5 + 0.15) * h) + Math.cos(t * 0.9 + idx) * (h * 0.12);
       }
-      b.x += (b.tx + Math.sin(t * 3 + idx) * 2.5 - b.x) * 0.08;
-      b.y += (b.ty + Math.cos(t * 2.7 + idx) * 2.5 - b.y) * 0.08;
+      const jitterX = Math.sin(t * 3 + idx) * 2.5;
+      const jitterY = Math.cos(t * 2.7 + idx) * 2.5;
+      b.x += (b.tx + jitterX - b.x) * 0.08;
+      b.y += (b.ty + jitterY - b.y) * 0.08;
 
       const flap = Math.sin(t * 11 + b.wingPhase) * (wing * 0.55);
       c.beginPath();
@@ -1087,24 +1485,33 @@
     });
   }
 
-  const weatherState = { fetchedAt: 0, temp: -2, code: 71, wind: 12, isDay: 0, loading: false };
-  async function fetchLiveWeather() {
+  // 16. Live Weather Painting (Open-Meteo public CORS API with safe fallback)
+  const weatherState = {
+    fetchedAt: 0,
+    temp: -2,
+    code: 71,
+    wind: 12,
+    isDay: 0,
+    loading: false
+  };
+
+  function fetchLiveWeather() {
     const now = Date.now();
     if (weatherState.loading || now - weatherState.fetchedAt < 900000) return;
     weatherState.loading = true;
-    try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=48.4647&longitude=35.0462&current=temperature_2m,weather_code,wind_speed_10m,is_day");
-      const d = await r.json();
-      if (d && d.current) {
-        weatherState.temp = Math.round(d.current.temperature_2m);
-        weatherState.code = d.current.weather_code;
-        weatherState.wind = Math.round(d.current.wind_speed_10m);
-        weatherState.isDay = d.current.is_day;
-        weatherState.fetchedAt = Date.now();
-      }
-    } catch (e) {} finally {
-      weatherState.loading = false;
-    }
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=48.4647&longitude=35.0462&current=temperature_2m,weather_code,wind_speed_10m,is_day")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.current) {
+          weatherState.temp = Math.round(d.current.temperature_2m);
+          weatherState.code = d.current.weather_code;
+          weatherState.wind = Math.round(d.current.wind_speed_10m);
+          weatherState.isDay = d.current.is_day;
+          weatherState.fetchedAt = Date.now();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { weatherState.loading = false; });
   }
 
   function weatherLabel(code) {
@@ -1124,31 +1531,48 @@
 
     const sky = c.createLinearGradient(0, 0, 0, h);
     if (isDay) {
-      sky.addColorStop(0, "#1c4a78"); sky.addColorStop(0.65, "#4c82ad"); sky.addColorStop(1, "#8bb5cf");
+      sky.addColorStop(0, "#1c4a78");
+      sky.addColorStop(0.65, "#4c82ad");
+      sky.addColorStop(1, "#8bb5cf");
     } else {
-      sky.addColorStop(0, "#081021"); sky.addColorStop(0.65, "#172947"); sky.addColorStop(1, "#2a3c59");
+      sky.addColorStop(0, "#081021");
+      sky.addColorStop(0.65, "#172947");
+      sky.addColorStop(1, "#2a3c59");
     }
-    c.fillStyle = sky; c.fillRect(0, 0, w, h);
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
 
+    // Sun or Moon
     c.fillStyle = isDay ? "rgba(255, 240, 180, 0.9)" : "rgba(235, 244, 255, 0.85)";
-    c.beginPath(); c.arc(w * 0.76, h * 0.28, Math.min(w, h) * 0.065, 0, Math.PI * 2); c.fill();
+    c.beginPath();
+    c.arc(w * 0.76, h * 0.28, Math.min(w, h) * 0.065, 0, Math.PI * 2);
+    c.fill();
 
+    // Soft drifting clouds
     for (let i = 0; i < 6; i++) {
       const cx = ((w * (0.1 + i * 0.2) + t * (8 + weatherState.wind * 0.6)) % (w + 180)) - 90;
       const cy = h * (0.22 + (i % 3) * 0.09);
       c.fillStyle = isDay ? "rgba(255, 255, 255, 0.25)" : "rgba(180, 200, 230, 0.14)";
-      c.beginPath(); c.ellipse(cx, cy, w * 0.12, h * 0.045, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath();
+      c.ellipse(cx, cy, w * 0.12, h * 0.045, 0, 0, Math.PI * 2);
+      c.fill();
     }
 
+    // Horizon hills
     c.fillStyle = isDay ? "#1f3d38" : "#0b1524";
     c.beginPath();
     c.moveTo(0, h * 0.78);
     c.quadraticCurveTo(w * 0.3, h * 0.68, w * 0.6, h * 0.76);
     c.quadraticCurveTo(w * 0.85, h * 0.7, w, h * 0.78);
-    c.lineTo(w, h); c.lineTo(0, h); c.closePath(); c.fill();
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.closePath();
+    c.fill();
 
+    // Precipitation
     if (isRain) {
-      c.strokeStyle = "rgba(190, 220, 255, 0.4)"; c.lineWidth = 1.2;
+      c.strokeStyle = "rgba(190, 220, 255, 0.4)";
+      c.lineWidth = 1.2;
       for (let i = 0; i < 80; i++) {
         const rx = ((rand(i * 3) * w + t * 35) % w);
         const ry = ((rand(i * 7) * h + t * 420) % h);
@@ -1163,10 +1587,12 @@
       });
     }
 
+    // Integrated artistic weather typography
     const tempStr = (weatherState.temp > 0 ? "+" : "") + weatherState.temp + "°";
     c.fillStyle = "rgba(255, 252, 245, 0.92)";
     c.font = `300 ${Math.round(Math.min(w, h) * 0.2)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
-    c.textAlign = "left"; c.textBaseline = "bottom";
+    c.textAlign = "left";
+    c.textBaseline = "bottom";
     c.fillText(tempStr, w * 0.09, h * 0.86);
 
     c.fillStyle = "rgba(230, 238, 248, 0.76)";
@@ -1174,8 +1600,10 @@
     c.fillText(`${weatherLabel(weatherState.code)}  •  Ветер ${weatherState.wind} км/ч`, w * 0.095, h * 0.91);
   }
 
+  // 17. Crypto Horizon (Live BTC, ETH, SOL from Binance public API with fallback)
   const cryptoState = {
-    fetchedAt: 0, loading: false,
+    fetchedAt: 0,
+    loading: false,
     coins: [
       { sym: "BTC", price: 98420, change: 2.4, color: "#f7931a" },
       { sym: "ETH", price: 3680, change: 1.8, color: "#627eea" },
@@ -1183,32 +1611,39 @@
     ]
   };
 
-  async function fetchCrypto() {
+  function fetchCrypto() {
     const now = Date.now();
     if (cryptoState.loading || now - cryptoState.fetchedAt < 60000) return;
     cryptoState.loading = true;
-    try {
-      const r = await fetch("https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22%5D");
-      const arr = await r.json();
-      if (Array.isArray(arr)) {
-        arr.forEach((item) => {
-          const sym = item.symbol.replace("USDT", "");
-          const target = cryptoState.coins.find((c) => c.sym === sym);
-          if (target) { target.price = Number(item.lastPrice); target.change = Number(item.priceChangePercent); }
-        });
-        cryptoState.fetchedAt = Date.now();
-      }
-    } catch (e) {} finally {
-      cryptoState.loading = false;
-    }
+    fetch("https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22%5D")
+      .then((r) => r.json())
+      .then((arr) => {
+        if (Array.isArray(arr)) {
+          arr.forEach((item) => {
+            const sym = item.symbol.replace("USDT", "");
+            const target = cryptoState.coins.find((c) => c.sym === sym);
+            if (target) {
+              target.price = Number(item.lastPrice);
+              target.change = Number(item.priceChangePercent);
+            }
+          });
+          cryptoState.fetchedAt = Date.now();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { cryptoState.loading = false; });
   }
 
   function drawCryptoHorizon(c, w, h, t) {
     fetchCrypto();
     const bg = c.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#050711"); bg.addColorStop(0.58, "#121029"); bg.addColorStop(1, "#060812");
-    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    bg.addColorStop(0, "#050711");
+    bg.addColorStop(0.58, "#121029");
+    bg.addColorStop(1, "#060812");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, w, h);
 
+    // Subtle cosmic stars
     for (let i = 0; i < 60; i++) {
       const sx = rand(i + 8) * w;
       const sy = rand(i + 48) * h * 0.65;
@@ -1216,6 +1651,7 @@
       c.fillRect(sx, sy, 1.5, 1.5);
     }
 
+    // Animated market pulse waves along the horizon
     const horizon = h * 0.68;
     cryptoState.coins.forEach((coin, idx) => {
       c.strokeStyle = coin.color;
@@ -1224,26 +1660,33 @@
       c.beginPath();
       for (let x = 0; x <= w; x += Math.max(12, w / 60)) {
         const y = horizon + Math.sin(x * 0.01 + t * (1.2 + idx * 0.3) + idx * 2) * (h * 0.04) + (idx - 1) * (h * 0.03);
-        if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        if (x === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
       }
-      c.stroke(); c.globalAlpha = 1;
+      c.stroke();
+      c.globalAlpha = 1;
     });
 
+    // Floating luminous coin orbs & live readouts
     cryptoState.coins.forEach((coin, idx) => {
       const cx = w * (0.23 + idx * 0.27);
       const cy = h * 0.4 + Math.sin(t * 0.9 + idx * 1.8) * (h * 0.025);
       const r = Math.min(w, h) * 0.085;
 
       const glow = c.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.8);
-      glow.addColorStop(0, coin.color + "55"); glow.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, r * 1.8, 0, Math.PI * 2); c.fill();
+      glow.addColorStop(0, coin.color + "55");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = glow;
+      c.beginPath(); c.arc(cx, cy, r * 1.8, 0, Math.PI * 2); c.fill();
 
-      c.strokeStyle = coin.color; c.lineWidth = Math.max(1.5, r * 0.06);
+      c.strokeStyle = coin.color;
+      c.lineWidth = Math.max(1.5, r * 0.06);
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
 
       c.fillStyle = "#f4f6fa";
       c.font = `600 ${Math.round(r * 0.55)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif`;
-      c.textAlign = "center"; c.textBaseline = "middle";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
       c.fillText(coin.sym, cx, cy);
 
       const priceText = "$" + (coin.price >= 1000 ? Math.round(coin.price).toLocaleString("en-US") : coin.price.toFixed(1));
@@ -1260,11 +1703,6 @@
 
   window.ArtGallery = {
     SCENES: {
-      "snow-digital-clock": { title: "Снежные цифры (часы)", draw: drawSnowDigitalClock },
-      "snow-analog-clock": { title: "Снежные стрелки (часы)", draw: drawSnowAnalogClock },
-      "bat-flock-clock": { title: "Летучие мыши (часы)", draw: drawBatFlockClock },
-      "live-weather": { title: "Живая погода (Днепр)", draw: drawLiveWeather },
-      "crypto-horizon": { title: "Крипто-пульс (BTC / ETH / SOL)", draw: drawCryptoHorizon },
       "starry-sea": { title: "Звёздная ночь над морем", draw: drawStarrySea },
       "autumn-forest": { title: "Золотой осенний лес", draw: drawAutumnForest },
       "sakura-garden": { title: "Японский сад сакуры", draw: drawSakuraGarden },
@@ -1276,7 +1714,12 @@
       "bamboo-mist": { title: "Бамбуковая роща в тумане", draw: drawBambooMist },
       "alpine-snow": { title: "Зимний альпийский вечер", draw: drawAlpineSnow },
       "ocean-sunset": { title: "Закат над океаном", draw: drawOceanSunset },
-      "bioluminescent-bay": { title: "Биолюминесцентная бухта", draw: drawBioluminescentBay }
+      "bioluminescent-bay": { title: "Биолюминесцентная бухта", draw: drawBioluminescentBay },
+      "snow-digital-clock": { title: "Снежные цифры (часы)", draw: drawSnowDigitalClock },
+      "snow-analog-clock": { title: "Снежные стрелки (часы)", draw: drawSnowAnalogClock },
+      "bat-flock-clock": { title: "Летучие мыши (часы)", draw: drawBatFlockClock },
+      "live-weather": { title: "Живая погода (Днепр)", draw: drawLiveWeather },
+      "crypto-horizon": { title: "Крипто-пульс (BTC / ETH / SOL)", draw: drawCryptoHorizon }
     },
     getFrameMode() {
       try {
